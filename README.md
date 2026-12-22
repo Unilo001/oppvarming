@@ -8,8 +8,8 @@ They separate **planning**, **task scoping**, and **post-build truth checking** 
 
 ## Why this exists (three expensive lessons)
 
-### 1. The 95% → 2% "say vs. do" gap
-Ask a frontier model how to architect a project and **95%** of the time it gives you clean module boundaries, a disciplined dependency budget, and real end-to-end verification. Tell it to just start coding and roughly **2%** of that discipline survives past file three. It silently pulls in an unrequested package, drifts off stack, and leaves behind code nobody owns in their head.
+### 1. The "say vs. do" gap
+Ask a frontier model how to architect a project and it usually gives you clean module boundaries, a disciplined dependency budget, and real end-to-end verification. Tell it to just start coding and much of that discipline can disappear: an unrequested package here, a stack change there, and code nobody owns in their head.
 
 **Fix:** Hard-stop before the first line of application code until `WARMUP.md` is explicitly `LOCKED` — then lift the gate and govern deviations with an explicit **Flexibility Matrix** (`STRICT` / `PRAGMATIC` / `FREE`) plus a **duty to challenge** broken plans instead of hacking around them.
 

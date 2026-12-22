@@ -26,15 +26,16 @@
 
 ## 2. Build vs. Buy check
 
-*(At least 2 real alternatives, including >= 1 kill option that makes all or most of the build unnecessary. Never invent products.)*
+*(At least 2 real alternatives, including >= 1 kill option that makes all or most of the build unnecessary, plus at least one active search for open-source projects/components we can reuse before building from scratch. Never invent products.)*
 
 | Alternative | Type | Price / license | Verified? | What it gives for free | Decision for v1 |
 |---|---|---|---|---|---|
-| `<Tool / library / off-the-shelf 1>` | <off-the-shelf / SaaS / library / manual> | <$ or MIT/Apache> | <URL / `unverified`> | <strength> | <use / drop + why> |
+| `<Tool / library / open source 1>` | <off-the-shelf / open source (reuse/fork/parts) / SaaS / library / manual> | <$ or MIT/Apache/GPL> | <URL / `unverified`> | <strength> | <use / borrow parts / drop + why> |
 | `<Kill option: alternative that removes the build>` | <...> | <...> | <...> | <...> | <...> |
 
 - **Strongest argument AGAINST building (`steelman`):** <One honest sentence.>
 - **If money / hardware / > 1 day of infra:** <Estimated cost to build vs. cheapest validated off-the-shelf option.>
+- **Open source we reuse / borrow parts from:** <Repo/package + license + maintenance status + which part we reuse, or "None suitable found (searched: <queries>)".>
 - **Explicitly NOT building in v1:** <Cut list — custom backend, DB, auth, native app, custom PCB...>
 - **Actually building in v1:** <Smallest sharp core that delivers real value.>
 - **Did the user override the recommendation?** <No / Yes: rationale in user's words.>
@@ -56,7 +57,7 @@
 
 ## 4. Architecture, scaling, contracts & file map
 
-*(Write in clear, plain language. Use at most 1–2 technical terms naturally in text — no glossary at the bottom.)*
+*(Write in clear, plain language.)*
 
 ```text
 <repo-root>/
@@ -71,31 +72,40 @@
 - **Scaling & growth bounds:** <How the design handles 10x data/users/files (and what we deliberately do NOT overbuild in v1).>
 - **Error handling:** <What must `fail fast` vs. degrade gracefully when env/data is missing.>
 - **Build phases:**
-  1. **Phase 1 — Skeleton & contract:** <What> · **Done when:** `<command/observation>`
-  2. **Phase 2 — End-to-end real flow:** <What> · **Done when:** `<command/observation>`
-  3. **Phase 3 — Hardening & proof:** <What> · **Done when:** §7 passes.
+  1. **Phase 1 — Skeleton & contract:** <What> · **Parallel tracks:** <sequential / Track A (files) || Track B (files)> · **Done when:** `<command/observation>`
+  2. **Phase 2 — End-to-end real flow:** <What> · **Parallel tracks:** <Track A (files) || Track B (files), or sequential> · **Done when:** `<command/observation>`
+  3. **Phase 3 — Hardening & proof:** <What> · **Parallel tracks:** <sequential / parallel verification> · **Done when:** §7 passes.
+
+### 4b. UI direction (only with a UI — otherwise write `UI: none`)
+
+- **Style & references:** <named style> · <2–3 real apps/sites> · **Approved drafts:** <path/link>
+- **Color, type & shape:** <base / ink / one accent, used only for ...> · <display / text font> · <corner radius>
+- **Motion:** <duration> · <easing/spring> · reduced motion: <...>
+- **Tap response:** visible within ~100 ms; success is shown only *after* the action is done. Shown before the server replies: <undoable actions only — never payment or deletion>
+- **Waiting & return:** <skeleton / reserved space in the shape of the content, not a spinner> · back in the app: <where the user lands>
+- **Mobile navigation:** <the platform's own tab bar with 3–5 tabs, working back swipe, main button above the keyboard / not mobile>
+- **Forbidden:** <generic patterns and fonts this project avoids>
 
 ---
 
-## 5. Subagent, model & delegation plan (deep & quota-smart)
+## 5. Subagent, model & delegation plan
 
-- **Default mode — Orchestrator + deep specialist delegation (often, not always):**
-  - **Orchestrator** (highest `coherency` model): owns plan, file boundaries, integration, and §7 — keeps its own context window clean.
-  - **Delegate OFTEN** real work chunks (module builds, parallel research, performance optimization, independent cross-model `truth-check`) to the specialist worker/model best matched to the task and available quota (high-throughput builder for broad implementation, surgical frontier specialist for the hardest core/bugs, high-coherency model for performance/audit, dedicated unblocker only when stuck).
-  - **NOT always:** handle small, tightly coupled 1–2 file edits directly when writing a brief costs more than making the edit.
-- **Deep subagent brief contract (required for every delegation):**
-  1. Exact goal + relevant excerpt of the locked stack and data contracts from §3–§4.
-  2. File ownership: exact `Touch` paths + explicit `Do not touch`. **No two parallel subagents edit the same file.**
-  3. Known `edge cases` and error-handling rules the worker must cover.
-  4. Exact verification command the subagent must run and report fresh exit code from before replying.
-  5. Stop rules (return questions instead of guessing) + **`P0/P1/P2` severity tags** on every review so highly `steerable` builders do not chase minor nitpicks.
+- **Default mode:** the main agent owns the plan, file boundaries, integration, and §7, and builds tightly coupled work itself.
+- **Delegate when** the work has 2+ independent tracks with no file overlap, and each track is big enough to earn its brief. Those run in parallel without waiting for the user to ask. A single unclear bug or a 1–2 file edit is not split up.
+- **Model choice:** one model family builds, a different one runs the cold `truth-check`.
+- **Every brief contains:**
+  1. Goal + relevant excerpt of the locked stack and data contracts from §3–§4.
+  2. File contract: exact `Touch` paths + `Do not touch`. **No two parallel subagents edit the same file.**
+  3. Known `edge cases` and error handling to cover.
+  4. The test command the subagent runs itself before replying.
+  5. Stop rule: return questions instead of guessing. Reviews are prioritized `P0/P1/P2`.
+- **Quota budget (checked during planning):** `<Live status from local quota/status tool (or "not measured") -> primary volume provider, surgical reserve, and fallback if a provider runs low.>`
 - **Cost & cache hygiene:** never "save money" by running a weaker model on `max` reasoning (it burns more tokens and cost than a stronger model); write deterministic scripts instead of small-model loops for bulk work; keep local test suites fast (< 5 min `prompt cache TTL`).
 
-| Role / specialist profile | When / task type | Owns only these files | Deep brief deliverable | Done when |
+| Role & recommended model | Task type / when | Owns only these files | Delivers | Done when |
 |---|---|---|---|---|
-| Orchestrator (`<high-coherency model>`) | Planning, integration, final §7 | `WARMUP.md`, integration glue | Deep briefs + final §7 proof | §7 passes |
-| Primary builder (`<high-throughput coder>`) | Broad features / multi-file modules | `<exact files/dirs>` | Production code + tests | `<test cmd>` |
-| Hard-problem specialist (`<frontier coder>`) | Hardest core logic / tricky bugs | `<exact files>` | Precision implementation + edge tests | `<test cmd>` |
+| Main agent (`<model>`) | Plan, tightly coupled code, integration, final proof | `WARMUP.md`, `<files/dirs>` | Code + complete §7 | §7 passes |
+| Track A (`<same model family>`) — *delete if there are no independent tracks* | `<independent module>` | `<exact files/dirs>` | Code + tests | `<test cmd>` |
 | Independent `truth-check` (`<cross-model>`) | Cold post-build audit | *(read-only — 0 file edits)* | Verdict + `P0/P1/P2` fix list | `APPROVED` |
 
 ---
@@ -120,6 +130,8 @@ The build agent may not declare done until every row is executed and documented.
 | 3 | Negative test (`edge case`) | `<invalid input that must be rejected>` | Agent |
 | 4 | Stack held | Stack check from §3 -> PASS | Agent |
 | 5 | Clean delivery | `git status` clean, Change Log updated | Agent |
+| 6 | Chaos tests *(only with login, payments, user data, or public launch — otherwise delete)* | `<rows from truth-check's chaos list>` in a test environment with a test account | Agent |
+| 7 | Hard cost cap *(only with public launch or usage-billed services — otherwise delete)* | `<cap or cut-off switch per paid service>` shown to actually stop usage, not just alert | <Agent / User> |
 
 ---
 

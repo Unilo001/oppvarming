@@ -1,6 +1,6 @@
 # Checklist for `truth-check`
 
-Commands and red flags for the three checks in `SKILL.md`. Core items (☐ unmarked)
+Commands and red flags for checks 3.1–3.3 in `SKILL.md`. Core items (☐ unmarked)
 always run. Items marked **[deep]** run only when the diff touches them. No
 command here modifies the working tree.
 
@@ -134,8 +134,6 @@ explanation. Test count dropped. CI steps with `continue-on-error`.
 
 ## Report template (directly in chat, plain language — max ~20 lines)
 
-*(Keep any `P0`/`P1`/`P2` tags internal between agents. Keep the user-facing summary short, concrete, and in plain language — no jargon walls, raw function names, regex, or tacked-on glossary box.)*
-
 ```markdown
 ### Truth Check: <APPROVED | APPROVED WITH NOTES | STOP — MUST FIX>
 `<sha>` · `<branch>` · mode: <SAME THREAD | COLD> · Flexibility: <PRAGMATIC | STRICT | FREE>
@@ -146,6 +144,7 @@ explanation. Test count dropped. CI steps with `continue-on-error`.
 1. **Stack & scope:** <PASS | what deviated and whether it is a valid adaptation or drift>
 2. **Real proof:** <what was actually verified in a real env / still waiting on user>
 3. **Tests:** <passed / failed, test count vs. base, no weakened tests>
+4. **Chaos & launch** *(only when §3.4 applies)*: <what was tried, what broke, what was not run>
 
 **Must fix now:** <what is broken and why> · **Fixed:** <what was resolved> · **Can wait:** <minor parked items> · **User to verify:** <real device check, etc.>
 *Want me to fix what must be fixed now?*

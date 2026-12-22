@@ -38,8 +38,7 @@ freezing the build afterward.
   explain briefly and ask: "Lock the plan and start building?"
 - "Just code it" -> deliver a complete draft immediately and stop. If the user
   explicitly says "skip warmup": write a mini-plan (§3 stack + §7 proof only,
-  rest `ASSUMPTION:`), lock, and build. The locked stack closes the trap, not
-  ceremony.
+  rest `ASSUMPTION:`), lock, and build. The locked stack closes the trap.
 - **After `LOCKED`, the gate is lifted.** `LOCKED` locks *direction*, not every
   line. Deviations follow `Flexibility` (§7).
 
@@ -47,10 +46,9 @@ freezing the build afterward.
 
 Read if present (never error if missing): `BRIEF.md`, `README.md`, `AGENTS.md`,
 `CLAUDE.md`, and `ls` of the repo root. Do not tour an existing codebase.
-- **Plain language:** keep user-facing summaries short, concrete, and clear
-  (what happened, why it matters, what was chosen). No jargon walls, raw
-  function names, or regex. Use at most 1–2 technical terms naturally in text —
-  no tacked-on glossary box at the end. Interpret voice-to-text generously.
+- **Plain language:** keep user-facing text short and clear. Technical terms only
+  when the sentence needs them, and no glossary at the end. Interpret
+  voice-to-text generously.
 
 ## 3. Pick track — the 4-point test
 
@@ -70,44 +68,44 @@ already exists or was tried, **(c)** platform, budget, or stack constraints,
 Your job is not to validate the idea; it is to find the cheapest path to real
 value.
 
-1. **At least 2 real alternatives, including >= 1 kill option** — something
-   that makes all or most of the build unnecessary (off-the-shelf tool, SaaS,
-   existing library, manual workflow/spreadsheet).
-2. **Name concretely** (product/package + price/license). Verify via docs/web
+1. **At least 2 real alternatives, including >= 1 kill option** making all or
+   most of the build unnecessary (off-the-shelf tool, SaaS, library, manual flow).
+2. **Open-source hunt first:** search web/GitHub/package registries for existing
+   open-source projects, libraries, or components to reuse, fork, or borrow from
+   before building from scratch. Note license (`MIT`/`Apache`/`GPL`) and activity.
+3. **Name concretely** (product/package + price/license). Verify via docs/web
    when possible; otherwise mark `unverified`. **Never invent products.**
-3. **Steelman:** the strongest argument *against* building in one honest
-   sentence — even when the user is excited.
-4. **Verdict** = exactly one of `BUILD` / `BUILD LESS` / `REUSE/BUY` /
-   `KILL/PARK`. Recommend honestly even if it disappoints; the user decides.
-   If overridden, record their reasoning in §2.
-5. **Red flag -> propose `BUILD LESS`:** custom backend, database, auth, native
-   app, or custom hardware/PCB in v1 without one named real user.
-6. **Money, hardware, or > 1 day of infra:** put a cost estimate side-by-side
-   with the cheapest validated off-the-shelf alternative (the $300 PCB lesson).
+4. **Steelman:** strongest argument *against* building in one honest sentence.
+5. **Verdict** = `BUILD` / `BUILD LESS` / `REUSE/BUY` / `KILL/PARK`. Recommend
+   honestly even if it disappoints; if overridden, log the user's reason in §2.
+6. **Red flag -> `BUILD LESS`:** custom backend, DB, auth, native app, or PCB
+   in v1 without one named real user.
+7. **Money, hardware, or > 1 day of infra:** cost estimate side-by-side with
+   cheapest validated off-the-shelf option.
 
 ## 5. Write `WARMUP.md` from [template.md](./template.md)
 
 - Fill **all 8 blocks**. Leave zero `<...>` placeholders; unknowns =
   `ASSUMPTION:`. Target 80–160 lines — sharp, not an essay.
-- **Stack (§3) & scaling (§4) must be concrete and checkable:** pick language
-  and version, forbidden shortcuts, one runnable `stack-check` command for
-  `truth-check`, and an explicit scaling boundary (handle 10x without
-  overbuilding v1).
+- **Stack (§3) & scaling (§4) must be concrete and checkable:** language with
+  version, forbidden shortcuts, runnable `stack-check` command for `truth-check`,
+  and explicit scaling boundary (10x without overbuilding v1).
 - **Every build phase has "Done when:"** with a concrete command or observation.
-- **Explain choices in plain language:** always explain which programming
-  language/tools are chosen (and why) and how the architecture fits together in
-  plain language — do not rush ahead if the user only says "yes".
-- **UI & feel (when the project has screens/app):** show concrete UI and motion
-  drafts (from the user's design/animation library or live HTML previews) so
-  look and feel are locked before `WARMUP.md` is locked.
-- **Subagents & specialist routing (§5 — deeply and often):** keep the
-  orchestrator clean and delegate real chunks (module builds, parallel research,
-  perf grinding, cold cross-model `truth-check`) with a **deep, self-contained
-  brief** (owned files, contracts, `edge cases`, runnable check). Skip subagents
-  on small 1–2 file edits.
+- **Explain choices in plain language:** explain chosen language/tools (and why)
+  and how the architecture fits together — never rush ahead on a bare "yes".
+- **UI & feel (for apps/screens):** show concrete UI and motion drafts (user's
+  design/animation library or live HTML preview) before `READY FOR APPROVAL`, then
+  lock look, tap response, waiting states, and mobile navigation in §4b.
+- **Subagents & routing (§5):** plan delegation where the work actually splits.
+  **2+ independent tracks with no file overlap**, each big enough to earn its
+  brief, run in parallel without waiting to be asked. The main agent builds the
+  rest. Every subagent gets a **self-contained brief** (files, contracts,
+  `edge cases`, runnable check). Check model quota if a local tool exists, and
+  fill in the **quota budget** in §5 before locking.
 - **Real proof (§7):** fast (< 5 min `prompt cache TTL`), runnable commands in
-  a real environment bound to `git rev-parse --short HEAD`. "Looks good" is
-  never proof.
+  real env bound to `git rev-parse --short HEAD`. "Looks good" is never proof.
+  If v1 has login, payments, user data, or a public launch: add chaos tests and a
+  hard cost cap as their own proof rows (`truth-check` has the list).
 
 ## 6. Lock point & clean handoff to build
 

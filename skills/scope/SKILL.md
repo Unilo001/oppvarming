@@ -47,11 +47,9 @@ stack. Should take seconds, never minutes — and never freeze work unnecessaril
 ## 3. The card — in chat, never saved as a file
 
 Write the card directly in chat (0 new repo files unless asked). Keep a Full
-card under ~12 lines. **Plain language:** keep user-facing summaries short and
-concrete (what happened, why it was a problem, what is being done). No jargon
-walls, raw function names, or regex. Use at most 1–2 technical terms naturally
-in text — no tacked-on glossary box at the end. Interpret voice-to-text
-generously.
+card under ~12 lines. **Plain language:** short and clear: what, why it matters,
+what happens now. Technical terms only when the sentence needs them, and no
+glossary at the end. Interpret voice-to-text generously.
 
 1. **Goal:** one sentence stating what is true when done. **Out of scope:** the
    1–2 most tempting "while we're here" additions.
@@ -59,15 +57,16 @@ generously.
    touch:** 1–3 nearby files you might *actually* be tempted to edit — not a
    random list. No real temptation -> `—`.
 3. **Risk, stack & delegation:** what can concretely break · `Stack: OK` /
-   violation · `Flexibility` · **Delegation:** do directly (Mini / 1–2 files)
-   or delegate deeply to the right specialist subagent (often on Full: broad
-   build, surgical hard core, parallel research, or perf grinding) with a
-   **deep, self-contained brief** (goal, `Touch`/`Do not touch`, contracts,
-   `edge cases`, runnable check). Never let two parallel workers share a file.
+   violation · `Flexibility` · **Delegation:** do it yourself by default. Delegate
+   when the task has independent parts with no shared files, each big enough to
+   earn its brief. The subagent then gets a **self-contained brief**: goal,
+   `Touch`/`Do not touch`, contracts, `edge cases`, and a runnable check.
 4. **Real proof:** command or real-env check + expected result (`node --test`
    -> `0 fail`; browser shows X after clicking Y). If no test covers the
    change, say so and add a `regression test` to Touch — or name the manual
-   check the user must run. Never "looks good".
+   check the user must run. Never "looks good". If the task touches login,
+   payments, user data, or a public launch: also name the chaos rows from
+   `truth-check` that apply, and a hard cost cap at launch.
 
 **Feature + refactor:** one card = one type of change. If a feature requires
 `preparatory refactoring` first, split into two steps in the same card:
@@ -121,9 +120,8 @@ A new request from the user mid-task = approved extension: one line
 
 ## 6. Final reply
 
-- **Mini and Full:** end with `Scope status` from template.md in plain language
-  (what was done, proof *actually executed*, Deviations, and Parked — no jargon
-  walls, raw function names, or tacked-on glossary box). Omit empty fields.
+- **Mini and Full:** end with `Scope status` from template.md: what was done,
+  proof *actually executed*, Deviations, and Parked. Omit empty fields.
 - **After Full:** add one final line: `Next: independent truth-check (ideally a
   cross-model subagent or fresh thread with Scope status).` The actual audit
   belongs there, not here.

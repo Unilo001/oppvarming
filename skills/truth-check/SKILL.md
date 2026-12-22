@@ -2,8 +2,8 @@
 name: truth-check
 description: >-
   Post-build truth check before declaring "done", before an important
-  commit/PR/deploy, or when the user asks to "truth-check", "verify it actually
-  works", "is it really done?", or "post-build review". Audits from disk and
+  commit/PR/deploy or launch, or when the user asks to "truth-check", "verify it
+  actually works", "is it really done?", or "post-build review". Audits from disk and
   fresh runs: stack and scope drift, screenshot lies, weakened tests, and
   hidden dependencies. Fair to small, logged adaptations. Works in the same
   thread or cold in a fresh thread / different model.
@@ -25,11 +25,9 @@ Ruthless against real lies, fair to clean pragmatism. The report must read in
 3. **Report directly in chat.** 0 new repo files unless asked. Temp logs go to
    `$TMPDIR`.
 4. **Never silently skip a check:** write `NOT RUN — <reason>`.
-5. **Plain language for the user:** keep summaries short, concrete, and clear
-   (what happened, why it was a problem, what was done). No jargon walls, raw
-   function names, or regex. Use at most 1–2 technical terms naturally in text
-   — no tacked-on glossary or takeaways box at the end. Interpret voice-to-text
-   generously.
+5. **Plain language for the user:** short and clear: what happened, why it
+   matters, what happens now. Technical terms only when the sentence needs them,
+   and no glossary at the end. Interpret voice-to-text generously.
 
 ## 1. Pick mode (state it in the report)
 
@@ -41,13 +39,11 @@ the main failure mode. Before running anything:
 2. **Pre-mortem:** write the 2 most likely ways this is actually broken, and
    test those exact failure modes first.
 3. Re-read the entire diff from disk — never from memory.
-4. "Should work", "as verified earlier", and "as expected" are never proof.
-5. High-risk domains (auth, data/migrations, deploy, money, hardware, deletion)
+4. High-risk domains (auth, data/migrations, deploy, money, hardware, deletion)
    cap at `APPROVED WITH NOTES` plus a recommendation for a cold audit.
 
 **COLD (recommended default for non-trivial builds)** — independent cross-model
-subagent or fresh thread (a different model than the builder, ideally high
-`coherency`; avoid noisy reviewers without severity gating). You have only disk
+subagent or fresh thread (a different model than the builder). You have only disk
 and git. Reconstruct intent from `WARMUP.md` (or `OPPVARMING.md`: stack,
 `Flexibility:`, Real-proof contract, Change Log), any pasted scope card /
 `Scope status`, and `git log`. If no scope card was provided, write `scope
@@ -91,6 +87,17 @@ audit; UI changed -> deep screenshot-lie audit).
   `|| true`, empty `catch`, updated snapshots, inflated timeouts, mocked unit
   under test.
 - "Pre-existing failure" requires proof on base via a temporary `git worktree`.
+- **The whole journey beats its parts:** if the build changes a user journey,
+  require at least one test through the real layers (action -> storage -> what the
+  user sees afterwards). Many green unit tests with a mocked database do not prove
+  the journey. If it is missing, add a note.
+
+### 3.4 Chaos & launch (only when it applies)
+If the build is a web/mobile app with login, payments, or user data, or is about
+to go public: read [chaos-and-security.md](./references/chaos-and-security.md)
+and run the rows the diff or launch touches, in a test environment with a test
+account. This comes on top of the ~2 minutes. Does not apply to local tools,
+CLIs, or internal scripts.
 
 ## 4. Fairness rule: Adaptation vs. Drift vs. Lie
 
@@ -110,16 +117,16 @@ audit; UI changed -> deep screenshot-lie audit).
 
 ## 5. Verdict (top of the report)
 
-- **`APPROVED`** — 3/3 passed with fresh proof, zero `DRIFT` or `LIE`.
+- **`APPROVED`** — every check that applies passed with fresh proof, zero `DRIFT`
+  or `LIE`.
 - **`APPROVED WITH NOTES`** — works, with bounded remainders: unlogged
   adaptations, `WAITING ON USER`, proven pre-existing failure, high risk in
   same-thread mode.
 - **`STOP — MUST FIX`** — any `LIE`, `DRIFT` (outside `FREE`), failing tests,
-  or a core proof item left `UNVERIFIED` when the agent could have run it.
+  a confirmed hole from §3.4 (other people's data, money, uncapped cost), or a
+  core proof item left `UNVERIFIED` when the agent could have run it.
 
-Keep any `P0`/`P1`/`P2` severity tags **internal between agents** so highly
-`steerable` builders do not bloat the diff chasing minor nitpicks. In the
-user-facing summary (see the report template in `checklist.md`), write in plain
-language under **Must fix now**, **Fixed**, and **Can wait**. After the verdict,
-share the list and ask "Want me to fix what must be fixed now?". After any fix,
-re-run §3.3 and the affected check, then issue a new verdict.
+Use the report template in the checklist. Sort user-facing findings under **Must
+fix now**, **Fixed**, and **Can wait**; `P0`/`P1`/`P2` are only for agent-to-agent
+use. After the verdict, share the list and ask "Want me to fix what must be fixed
+now?". After any fix, re-run §3.3 and the affected check, then issue a new verdict.
